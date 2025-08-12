@@ -2,8 +2,8 @@ Source: ros-jazzy-rplidar-ros
 Section: misc
 Priority: optional
 Maintainer: Chengheng Tan <chenghen@qti.qualcomm.com>
-Build-Depends: debhelper (>= 9.0.0), ros-jazzy-ament-cmake, ros-jazzy-rclcpp, ros-jazzy-sensor-msgs, ros-jazzy-std-srvs
-Homepage: 
+Build-Depends: debhelper-compat (=13), ros-jazzy-ament-cmake, ros-jazzy-rclcpp, ros-jazzy-sensor-msgs, ros-jazzy-std-srvs
+Homepage:
 Standards-Version: 3.9.2
 
 Package: ros-jazzy-rplidar-ros
