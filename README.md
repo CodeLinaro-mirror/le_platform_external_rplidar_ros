@@ -1,174 +1,101 @@
-# SLAMTEC LIDAR ROS2 Package
+# RPLIDAR ROS
 
-ROS2 node for SLAMTEC LIDAR
+ROS 2 package for SLAMTEC RPLIDAR on Qualcomm platforms.
 
-Visit following Website for more details about SLAMTEC LIDAR:
+Slamtec RPLIDAR driver and laser scan topic publishing. Supports RPLIDAR A1/A2/A3/S1/S2/S3/T1 via serial, TCP, or UDP channel.
 
-SLAMTEC LIDAR roswiki: <http://wiki.ros.org/rplidar>
+---
 
-SLAMTEC LIDAR HomePage: <http://www.slamtec.com/en/Lidar>
+## Table of Contents
 
-SLAMTEC LIDAR SDK: <https://github.com/Slamtec/rplidar_sdk>
+- [APIs](#apis)
+- [Usage](#usage)
+- [Build from Source](#build-from-source)
+- [License](#license)
 
-SLAMTEC LIDAR Tutorial: <https://github.com/robopeak/rplidar_ros/wiki>
+---
 
-## Supported SLAMTEC LIDAR
+## APIs
 
-| Lidar Model |
-| ---------------------- |
-|RPLIDAR A1              |
-|RPLIDAR A2              |
-|RPLIDAR A3              |
-|RPLIDAR S1              |
-|RPLIDAR S2              |
-|RPLIDAR S3              |
-|RPLIDAR S2E             |
-|RPLIDAR T1              |
+### `rplidar_node`
 
-## How to install ROS2
+| Direction | Type | Name |
+|---|---|---|
+| Published topic | `sensor_msgs/msg/LaserScan` | `/scan` |
 
-[rolling](https://docs.ros.org/en/rolling/Installation.html),
-[humble](https://docs.ros.org/en/humble/Installation.html),
-[galactic](https://docs.ros.org/en/galactic/Installation.html),
-[foxy](https://docs.ros.org/en/foxy/Installation.html)
+#### Parameters
 
-## How to configuring your ROS 2 environment
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `channel_type` | string | `serial` | Connection channel: `serial`, `tcp`, or `udp` |
+| `serial_port` | string | `/dev/ttyUSB0` | Serial port device path |
+| `serial_baudrate` | int | `1000000` | Serial baud rate (use `115200` for A1/A2, `256000` for A3) |
+| `tcp_ip` | string | `192.168.0.7` | TCP host IP (when `channel_type=tcp`) |
+| `tcp_port` | int | `20108` | TCP port (when `channel_type=tcp`) |
+| `udp_ip` | string | `192.168.11.2` | UDP host IP (when `channel_type=udp`) |
+| `udp_port` | int | `8089` | UDP port (when `channel_type=udp`) |
+| `frame_id` | string | `laser_frame` | TF frame ID attached to the scan message |
+| `inverted` | bool | `false` | Invert scan direction |
+| `angle_compensate` | bool | `false` | Enable angle compensation for denser scan data |
+| `scan_mode` | string | *(default)* | Lidar scan mode (e.g., `Sensitivity`, `Boost`) |
+| `scan_frequency` | float | `10.0` | Scan frequency in Hz (`20.0` default for UDP) |
 
-[Configuring your ROS 2 environment](https://docs.ros.org/en/foxy/Tutorials/Configuring-ROS2-Environment.html)
+### `rplidar_client`
 
-## How to Create a ROS2 workspace
+| Direction | Type | Name |
+|---|---|---|
+| Subscribed topic | `sensor_msgs/msg/LaserScan` | `/scan` |
 
-[ROS2 Tutorials Creating a workspace](https://docs.ros.org/en/foxy/Tutorials/Workspace/Creating-A-Workspace.html)
+---
 
-1. example, choose the directory name ros2_ws, for "development workspace" :
+## Usage
 
-   ```bash
-   mkdir -p ~/ros2_ws/src
-   cd ~/ros2_ws/src
-   ```
-
-## Compile & Install rplidar_ros package
-
-1. Clone rplidar_ros package from github
-
-   Ensure you're still in the ros2_ws/src directory before you clone:
-
-   ```bash
-   git clone -b ros2 https://github.com/Slamtec/rplidar_ros.git
-   ```
-
-2. Build rpidar_ros package
-
-   From the root of your workspace (ros2_ws), you can now build rplidar_ros package using the command:
-
-   ```bash
-   cd ~/ros2_ws/
-   source /opt/ros/<rosdistro>/setup.bash
-   colcon build --symlink-install
-   ```
-
-   if you find output like "colcon:command not found",you need separate [install colcon](https://docs.ros.org/en/foxy/Tutorials/Colcon-Tutorial.html#install-colcon) build tools.
-
-3. Package environment setup
-
-    ```bash
-    source ./install/setup.bash
-    ```
-
-    Note: Add permanent workspace environment variables.
-    It's convenientif the ROS2 environment variables are automatically added to your bash session every time a new shell is launched:
-
-    ```bash
-    $echo "source <your_own_ros2_ws>/install/setup.bash" >> ~/.bashrc
-    $source ~/.bashrc
-    ```
-
-4. Create udev rules for rplidar
-
-   rplidar_ros running requires the read and write permissions of the serial device.
-   You can manually modify it with the following command:
-
-   ```bash
-   sudo chmod 777 /dev/ttyUSB0
-   ```
-
-   But a better way is to create a udev rule:
-
-   ```bash
-   cd src/rpldiar_ros/
-   source scripts/create_udev_rules.sh
-   ```
-
-## Run rplidar_ros
-
-### Run rplidar node and view in the rviz
-
-The command for RPLIDAR A1 is :
+### Serial connection
 
 ```bash
-ros2 launch rplidar_ros view_rplidar_a1_launch.py
+source /opt/ros/jazzy/setup.bash
+
+ros2 launch rplidar_ros rplidar_a3_launch.py
 ```
 
-The command for RPLIDAR A2M7 is :
+### Subscribe to scan data (client node)
 
 ```bash
-ros2 launch rplidar_ros view_rplidar_a2m7_launch.py
+source /opt/ros/jazzy/setup.bash
+
+ros2 run rplidar_ros rplidar_client
 ```
 
-The command for RPLIDAR A2M8 is :
+---
+
+## Build from Source
+
+Source is located at `sources/robotics/external/rplidar_ros/` in the workspace.
+
+### Build
 
 ```bash
-ros2 launch rplidar_ros view_rplidar_a2m8_launch.py
+cd build-utils/ubuntu/
+python3 build.py --gen-debians --package ros-jazzy-rplidar-ros
 ```
 
-The command for RPLIDAR A2M12 is :
+Built `.deb` files are output to:
 
-```bash
-ros2 launch rplidar_ros view_rplidar_a2m12_launch.py
+```
+<workspace>/debian_packages/oss/ros-jazzy-rplidar-ros/
 ```
 
-The command for RPLIDAR A3 is :
+### Build dependencies
 
-```bash
-ros2 launch rplidar_ros view_rplidar_a3_launch.py
-```
+| Package | Source |
+|---|---|
+| `ros-jazzy-rclcpp` | apt |
+| `ros-jazzy-sensor-msgs` | apt |
+| `ros-jazzy-std-srvs` | apt |
+| `ros-jazzy-ament-cmake` | apt |
 
-The command for RPLIDAR S1 is :
+---
 
-```bash
-ros2 launch rplidar_ros view_rplidar_s1_launch.py
-```
+## License
 
-The command for RPLIDAR S2 is :
-
-```bash
-ros2 launch rplidar_ros view_rplidar_s2_launch.py
-```
-
-The command for RPLIDAR S3 is :
-
-```bash
-ros2 launch rplidar_ros view_rplidar_s3_launch.py
-```
-
-```bash
-ros2 launch rplidar_ros view_rplidar_s2e_launch.py
-```
-
-The command for RPLIDAR T1 is :
-
-```bash
-ros2 launch rplidar_ros view_rplidar_t1_launch.py
-```
-
-The command for RPLIDAR S1(TCP connection) is :
-
-```bash
-ros2 launch rplidar_ros view_rplidar_s1_tcp_launch.py
-```
-
-Notice: different lidar use different serial_baudrate.
-
-## RPLIDAR frame
-
-RPLIDAR frame must be broadcasted according to picture shown in rplidar-frame.png
+This project is licensed under the **BSD 3-Clause-Clear ("New" or "Revised") License**.
